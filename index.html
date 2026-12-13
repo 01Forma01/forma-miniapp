@@ -9,15 +9,15 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #0d0d0f);
-      --surface: var(--tg-theme-secondary-bg-color, #16161a);
-      --surface-elevated: #1e1e24;
-      --text: var(--tg-theme-text-color, #f5f5f7);
-      --hint: var(--tg-theme-hint-color, #8e8e98);
-      --accent: var(--tg-theme-button-color, #ffffff);
-      --accent-text: var(--tg-theme-button-text-color, #0d0d0f);
-      --border: rgba(255, 255, 255, 0.08);
-      --radius: 14px;
+      --bg: #070708;
+      --surface: #121215;
+      --surface-elevated: #1b1b20;
+      --text: #f7f7f9;
+      --hint: #8f8f99;
+      --accent: #ffffff;
+      --accent-text: #09090b;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius: 16px;
     }
 
     * {
@@ -27,62 +27,119 @@
 
     body {
       margin: 0;
-      padding: 16px 16px 96px;
+      padding: 16px 14px 98px;
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.4;
     }
 
+    /* Шапка в стиле макета */
     .header {
+      margin-bottom: 16px;
+    }
+
+    .header-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      gap: 10px;
     }
 
-    .brand-title {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-logo {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--text);
       text-transform: uppercase;
     }
 
-    .header-actions {
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 0.45em;
+      color: var(--hint);
+      text-transform: uppercase;
+      margin-top: 5px;
+      padding-left: 2px;
+    }
+
+    .header-icons {
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .orders-btn {
-      font-size: 12px;
-      font-weight: 700;
+    .icon-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.03);
       color: var(--text);
-      background: var(--surface-elevated);
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
     }
 
-    .user-badge {
-      font-size: 12px;
-      color: var(--hint);
-      background: var(--surface);
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
     }
 
+    .icon-badge {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .icon-badge.hidden {
+      display: none;
+    }
+
+    .tagline-row {
+      margin-top: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 10px;
+      letter-spacing: 0.42em;
+      color: var(--hint);
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Фильтры */
     .filters {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 16px;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
       scrollbar-width: none;
     }
 
@@ -93,9 +150,9 @@
     .chip {
       flex: 0 0 auto;
       background: var(--surface);
-      color: var(--hint);
+      color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 14px;
+      padding: 8px 16px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
@@ -108,10 +165,11 @@
       border-color: var(--accent);
     }
 
+    /* Сетка каталога */
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 10px;
     }
 
     .card {
@@ -128,6 +186,7 @@
       aspect-ratio: 4 / 5;
       background: var(--surface-elevated);
       cursor: pointer;
+      overflow: hidden;
     }
 
     .card-media img {
@@ -137,23 +196,84 @@
       display: block;
     }
 
+    .img-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px;
+      text-align: center;
+      background: linear-gradient(160deg, #1b1b20 0%, #0e0e11 100%);
+      color: var(--hint);
+    }
+
+    .img-placeholder-mark {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.55);
+      text-transform: uppercase;
+    }
+
+    .img-placeholder-sub {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--hint);
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(10, 10, 12, 0.65);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .fav-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+    }
+
+    .fav-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
     .badge {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      font-size: 11px;
+      top: 8px;
+      left: 8px;
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       padding: 4px 8px;
       border-radius: 6px;
-      background: rgba(13, 13, 15, 0.85);
+      background: rgba(10, 10, 12, 0.85);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      z-index: 2;
     }
 
     .card-body {
-      padding: 12px;
+      padding: 11px;
       display: flex;
       flex-direction: column;
       flex: 1;
@@ -167,19 +287,18 @@
     .card-cat {
       font-size: 11px;
       color: var(--hint);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
     }
 
     .card-title {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       margin: 2px 0 0;
+      line-height: 1.25;
     }
 
     .card-price {
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text);
       margin-top: auto;
     }
@@ -196,9 +315,9 @@
     }
 
     .size-btn {
-      padding: 6px 10px;
+      padding: 6px 11px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
@@ -220,12 +339,24 @@
 
     .btn {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: none;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
     }
 
     .btn-primary {
@@ -245,21 +376,23 @@
       border: 1px solid var(--border);
     }
 
+    /* Нижняя плашка корзины как на макете */
     .cart-bar {
       position: fixed;
-      left: 16px;
-      right: 16px;
-      bottom: 16px;
-      background: var(--accent);
-      color: var(--accent-text);
-      border-radius: 14px;
+      left: 12px;
+      right: 12px;
+      bottom: 14px;
+      background: #141418;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
       padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-weight: 700;
       font-size: 14px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
       cursor: pointer;
       z-index: 20;
     }
@@ -268,10 +401,31 @@
       display: none;
     }
 
+    .cart-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cart-bar-left svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .cart-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Модалки и шторки */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.76);
       display: none;
       align-items: flex-end;
       z-index: 40;
@@ -326,12 +480,17 @@
       display: none;
     }
 
-    .detail-gallery img {
+    .detail-slide {
       flex: 0 0 100%;
       width: 100%;
       aspect-ratio: 4 / 5;
-      object-fit: cover;
       scroll-snap-align: start;
+    }
+
+    .detail-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
     }
 
@@ -341,7 +500,7 @@
       right: 10px;
       padding: 4px 9px;
       border-radius: 999px;
-      background: rgba(13, 13, 15, 0.8);
+      background: rgba(10, 10, 12, 0.8);
       color: #fff;
       font-size: 11px;
       font-weight: 700;
@@ -355,7 +514,7 @@
       height: 34px;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(13, 13, 15, 0.72);
+      background: rgba(10, 10, 12, 0.72);
       color: #fff;
       font-size: 18px;
       display: flex;
@@ -484,7 +643,7 @@
     }
 
     .delivery-option {
-      padding: 10px 10px;
+      padding: 10px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
@@ -616,6 +775,91 @@
       display: block;
     }
 
+    /* Профиль */
+    .profile-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .profile-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .profile-name {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .profile-handle {
+      font-size: 12px;
+      color: var(--hint);
+      margin-top: 2px;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .stat-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--hint);
+      margin-top: 2px;
+    }
+
+    .sub-pill-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .sub-pill-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
     .order-card {
       background: var(--surface-elevated);
       border: 1px solid var(--border);
@@ -736,19 +980,56 @@
   <div id="toast" class="toast"></div>
 
   <header class="header">
-    <div class="brand-title">FORMA STORE</div>
-    <div class="header-actions">
-      <button id="openOrdersBtn" class="orders-btn">Заказы (0)</button>
-      <div id="userBadge" class="user-badge">Гость</div>
+    <div class="header-top">
+      <div class="brand-block">
+        <div class="brand-logo">FORMA</div>
+        <div class="brand-sub">STORE</div>
+      </div>
+
+      <div class="header-icons">
+        <button id="headerCartBtn" class="icon-btn" aria-label="Корзина">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 7h12l-1 13H7L6 7z"></path>
+            <path d="M9 7V5a3 3 0 0 1 6 0v2"></path>
+          </svg>
+          <span id="headerCartBadge" class="icon-badge hidden">0</span>
+        </button>
+
+        <button id="headerFavBtn" class="icon-btn" aria-label="Избранное и дропы">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 21s-7-4.35-9.33-8.28C.8 9.53 2.7 5.5 6.8 5.5c2.1 0 3.55 1.05 5.2 2.85 1.65-1.8 3.1-2.85 5.2-2.85 4.1 0 6 4.03 4.13 7.22C19 16.65 12 21 12 21z"></path>
+            <line x1="4" y1="4" x2="20" y2="20"></line>
+          </svg>
+          <span id="headerFavBadge" class="icon-badge hidden">0</span>
+        </button>
+
+        <button id="openProfileBtn" class="icon-btn" aria-label="Профиль">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c0-3.3 3.6-5.5 8-5.5s8 2.2 8 5.5"></path>
+          </svg>
+        </button>
+      </div>
     </div>
+
+    <div class="tagline-row">Ф О Р М А &nbsp; В А Ж Н А</div>
   </header>
 
   <div id="filters" class="filters"></div>
   <main id="catalogGrid" class="grid"></main>
 
   <div id="cartBar" class="cart-bar hidden">
-    <span id="cartBarCount">Корзина · 0 шт.</span>
-    <span id="cartBarTotal">0 ₽</span>
+    <span class="cart-bar-left">
+      <svg viewBox="0 0 24 24">
+        <path d="M6 7h12l-1 13H7L6 7z"></path>
+        <path d="M9 7V5a3 3 0 0 1 6 0v2"></path>
+      </svg>
+      <span id="cartBarCount">Корзина · 0 шт.</span>
+    </span>
+    <span class="cart-bar-right">
+      <span id="cartBarTotal">0 ₽</span>
+      <span>›</span>
+    </span>
   </div>
 
   <div id="productModal" class="modal-backdrop">
@@ -775,7 +1056,7 @@
 
         <div id="courierFieldsWrap">
           <div class="address-row">
-            <input id="deliveryDestInput" class="field-input" type="text" placeholder="Адрес или номер ПВЗ (например: Санкт-Петербург, Невский пр., 108)" />
+            <input id="deliveryDestInput" class="field-input" type="text" placeholder="Адрес или номер ПВЗ" />
             <button id="findOnMapBtn" type="button" class="find-btn">На карту</button>
           </div>
 
@@ -804,10 +1085,62 @@
     </div>
   </div>
 
+  <div id="profileModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Профиль FORMA</h2>
+        <button id="closeProfileBtn" class="size-btn">Закрыть</button>
+      </div>
+
+      <div class="profile-card">
+        <div class="profile-row">
+          <div id="profileAvatar" class="profile-avatar">F</div>
+          <div>
+            <div id="profileDisplayName" class="profile-name">Покупатель FORMA</div>
+            <div id="profileHandleText" class="profile-handle">Telegram Mini App</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-stats">
+        <div class="stat-box">
+          <div id="statOrdersCount" class="stat-val">0</div>
+          <div class="stat-lbl">Заказов</div>
+        </div>
+        <div class="stat-box">
+          <div id="statFavCount" class="stat-val">0</div>
+          <div class="stat-lbl">Избранное</div>
+        </div>
+        <div class="stat-box">
+          <div id="statDropsCount" class="stat-val">0</div>
+          <div class="stat-lbl">Дропы</div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px;">
+        <button id="profileOpenOrdersBtn" class="btn btn-primary">Мои заказы</button>
+        <button id="profileOpenFavBtn" class="btn btn-secondary">Избранное</button>
+      </div>
+
+      <div class="section-block" style="margin-top:0; padding-top:12px;">
+        <div class="section-label">Сохранённые данные получателя</div>
+        <input id="profileNameInput" class="field-input" type="text" placeholder="ФИО получателя" />
+        <input id="profilePhoneInput" class="field-input" type="tel" placeholder="Телефон (+7 999 000-00-00)" />
+        <input id="profileAddressInput" class="field-input" type="text" placeholder="Город, адрес или удобный ПВЗ" />
+        <button id="saveProfileBtn" class="btn btn-secondary">Сохранить профиль</button>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label">Подписки на дропы</div>
+        <div id="profileDropsList" class="sub-pill-list"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="ordersModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
-        <h2 class="modal-title">Мои заказы и трекинг</h2>
+        <h2 id="ordersModalTitle" class="modal-title">Мои заказы и трекинг</h2>
         <button id="closeOrdersBtn" class="size-btn">Закрыть</button>
       </div>
       <div id="ordersList"></div>
@@ -828,6 +1161,9 @@
       checkoutOrder
     } from "./storeLogic.js";
 
+    const PROFILE_STORAGE_KEY = "forma_store_profile_v1";
+    const FAV_STORAGE_KEY = "forma_store_favorites_v1";
+
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
@@ -839,12 +1175,45 @@
     }
 
     const tgUser = tg?.initDataUnsafe?.user;
-    const userBadge = document.getElementById("userBadge");
-    if (tgUser) {
-      userBadge.textContent = tgUser.username ? `@${tgUser.username}` : tgUser.first_name;
+
+    function loadProfileData() {
+      try {
+        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return {
+        fullName: tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") : "",
+        phone: "",
+        address: ""
+      };
+    }
+
+    function saveProfileData(data) {
+      try {
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(data));
+      } catch (_) {}
+    }
+
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem(FAV_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveFavorites(list) {
+      try {
+        localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(list));
+      } catch (_) {}
     }
 
     let { cart, dropSubs, orders } = loadState();
+    let profileData = loadProfileData();
+    let favorites = loadFavorites();
+
     let activeCategory = "Все";
     const selectedVariants = {};
     let activeProductId = null;
@@ -863,6 +1232,16 @@
       if (firstInStock) selectedVariants[product.id] = firstInStock.id;
     });
 
+    function applySavedProfileToCheckout() {
+      const nameEl = document.getElementById("recipientNameInput");
+      const phoneEl = document.getElementById("recipientPhoneInput");
+      const destEl = document.getElementById("deliveryDestInput");
+      if (nameEl && !nameEl.value && profileData.fullName) nameEl.value = profileData.fullName;
+      if (phoneEl && !phoneEl.value && profileData.phone) phoneEl.value = profileData.phone;
+      if (destEl && !destEl.value && profileData.address) destEl.value = profileData.address;
+    }
+    applySavedProfileToCheckout();
+
     const toastEl = document.getElementById("toast");
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -875,9 +1254,38 @@
       return `${val.toLocaleString("ru-RU")} ₽`;
     }
 
-    function updateOrdersButton() {
-      const btn = document.getElementById("openOrdersBtn");
-      btn.textContent = `Заказы (${orders.length})`;
+    function renderImageOrPlaceholder(src, title, subLabel = "FORMA") {
+      const safeSrc = (src || "").trim();
+      const safeTitle = (title || "FORMA").replace(/"/g, "&quot;");
+      if (!safeSrc || safeSrc.includes("...")) {
+        return `
+          <div class="img-placeholder">
+            <div class="img-placeholder-mark">FORMA</div>
+            <div class="img-placeholder-sub">${subLabel}</div>
+          </div>
+        `;
+      }
+      return `
+        <img
+          src="${safeSrc}"
+          alt="${safeTitle}"
+          loading="lazy"
+          onerror="this.outerHTML='<div class=&quot;img-placeholder&quot;><div class=&quot;img-placeholder-mark&quot;>FORMA</div><div class=&quot;img-placeholder-sub&quot;>${subLabel}</div></div>'"
+        />
+      `;
+    }
+
+    function updateHeaderBadges() {
+      const { itemsCount } = getCartSummary(cart);
+      const cartBadge = document.getElementById("headerCartBadge");
+      const favBadge = document.getElementById("headerFavBadge");
+
+      cartBadge.textContent = String(itemsCount);
+      cartBadge.classList.toggle("hidden", itemsCount === 0);
+
+      const totalSaved = favorites.length + dropSubs.length;
+      favBadge.textContent = String(totalSaved);
+      favBadge.classList.toggle("hidden", totalSaved === 0);
     }
 
     function setMapCaption(text) {
@@ -914,11 +1322,7 @@
 
       try {
         const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ru&q=${encodeURIComponent(cleanedQuery)}`;
-        const resp = await fetch(url, {
-          headers: {
-            "Accept": "application/json"
-          }
-        });
+        const resp = await fetch(url, { headers: { Accept: "application/json" } });
         if (!resp.ok) throw new Error("Geocode response error");
         const results = await resp.json();
 
@@ -962,7 +1366,6 @@
           attributionControl: false
         }).setView([59.9342, 30.3351], 11);
 
-        // Бесплатные тайлы OpenStreetMap без ключа API + резервный слой
         const osmLayer = window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19
         });
@@ -980,7 +1383,6 @@
         });
 
         osmLayer.addTo(leafletMap);
-
         markersLayer = window.L.layerGroup().addTo(leafletMap);
       }
 
@@ -1064,7 +1466,7 @@
     }
 
     function renderFilters() {
-      const categories = ["Все", ...new Set(MOCK_CATALOG.map((p) => p.category))];
+      const categories = ["Все", "Избранное", ...new Set(MOCK_CATALOG.map((p) => p.category))];
       const filtersEl = document.getElementById("filters");
       filtersEl.innerHTML = "";
 
@@ -1082,13 +1484,39 @@
       });
     }
 
+    function toggleFavorite(productId) {
+      haptic("light");
+      if (favorites.includes(productId)) {
+        favorites = favorites.filter((id) => id !== productId);
+        showToast("Убрано из избранного");
+      } else {
+        favorites = [...favorites, productId];
+        showToast("Добавлено в избранное");
+      }
+      saveFavorites(favorites);
+      updateHeaderBadges();
+      renderCatalog();
+    }
+
     function renderCatalog() {
       const grid = document.getElementById("catalogGrid");
       grid.innerHTML = "";
 
-      const items = activeCategory === "Все"
-        ? MOCK_CATALOG
-        : MOCK_CATALOG.filter((p) => p.category === activeCategory);
+      let items = MOCK_CATALOG;
+      if (activeCategory === "Избранное") {
+        items = MOCK_CATALOG.filter((p) => favorites.includes(p.id));
+      } else if (activeCategory !== "Все") {
+        items = MOCK_CATALOG.filter((p) => p.category === activeCategory);
+      }
+
+      if (!items.length) {
+        grid.innerHTML = `
+          <div style="grid-column:1/-1; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; text-align:center; color:var(--hint); font-size:13px;">
+            ${activeCategory === "Избранное" ? "В избранном пока пусто. Нажмите на значок на карточке товара." : "В этом разделе пока нет товаров."}
+          </div>
+        `;
+        return;
+      }
 
       items.forEach((product) => {
         const card = document.createElement("article");
@@ -1097,6 +1525,7 @@
         const isComingSoon = product.status === "coming_soon";
         const currentVar = product.variants.find((v) => v.id === selectedVariants[product.id]) || product.variants[0];
         const isSubscribed = dropSubs.includes(product.id);
+        const isFav = favorites.includes(product.id);
 
         const sizesHtml = !isComingSoon
           ? `<div class="sizes">
@@ -1120,11 +1549,23 @@
               class="btn btn-primary"
               data-add-id="${product.id}"
               ${!currentVar || currentVar.stock <= 0 ? "disabled" : ""}
-            >В корзину</button>`;
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M6 7h12l-1 13H7L6 7z"></path>
+                <path d="M9 7V5a3 3 0 0 1 6 0v2"></path>
+              </svg>
+              <span>В корзину</span>
+            </button>`;
 
         card.innerHTML = `
           <div class="card-media" data-open-id="${product.id}">
-            <img src="${product.images[0]}" alt="${product.title}" loading="lazy" />
+            ${renderImageOrPlaceholder(product.images?.[0], product.title, product.category || "FORMA")}
+            <button type="button" class="fav-btn ${isFav ? "active" : ""}" data-fav-id="${product.id}" aria-label="Избранное">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 21s-7-4.35-9.33-8.28C.8 9.53 2.7 5.5 6.8 5.5c2.1 0 3.55 1.05 5.2 2.85 1.65-1.8 3.1-2.85 5.2-2.85 4.1 0 6 4.03 4.13 7.22C19 16.65 12 21 12 21z"></path>
+                <line x1="4" y1="4" x2="20" y2="20"></line>
+              </svg>
+            </button>
             ${isComingSoon ? `<span class="badge">${product.dropLabel || "Скоро дроп"}</span>` : ""}
           </div>
           <div class="card-body">
@@ -1144,6 +1585,14 @@
           el.onclick = () => openProductModal(product.id);
         });
 
+        const favBtn = card.querySelector("[data-fav-id]");
+        if (favBtn) {
+          favBtn.onclick = (e) => {
+            e.stopPropagation();
+            toggleFavorite(product.id);
+          };
+        }
+
         card.querySelectorAll(".size-btn[data-vid]").forEach((btn) => {
           btn.onclick = () => {
             haptic("light");
@@ -1162,6 +1611,7 @@
               haptic("medium");
               cart = res.cart;
               renderCartBar();
+              updateHeaderBadges();
               showToast(`Добавлено: ${product.title} (${currentVar.size})`);
             }
           };
@@ -1173,6 +1623,7 @@
             haptic("medium");
             const res = subscribeToDrop(dropSubs, product);
             dropSubs = res.dropSubs;
+            updateHeaderBadges();
             renderCatalog();
             showToast(
               res.alreadySubscribed
@@ -1234,7 +1685,8 @@
       const isComingSoon = product.status === "coming_soon";
       const currentVar = product.variants.find((v) => v.id === selectedVariants[product.id]) || product.variants[0];
       const isSubscribed = dropSubs.includes(product.id);
-      const totalSlides = product.images.length;
+      const slides = product.images && product.images.length ? product.images : [""];
+      const totalSlides = slides.length;
       const hasManySlides = totalSlides > 1;
 
       const chartHtml = product.sizeChart
@@ -1288,7 +1740,7 @@
 
         <div class="detail-gallery-wrap">
           <div id="detailGallery" class="detail-gallery">
-            ${product.images.map((src) => `<img src="${src}" alt="${product.title}" />`).join("")}
+            ${slides.map((src) => `<div class="detail-slide">${renderImageOrPlaceholder(src, product.title, product.category || "FORMA")}</div>`).join("")}
           </div>
           ${hasManySlides ? `<div id="detailCounter" class="slide-counter">1 / ${totalSlides}</div>` : ""}
           ${hasManySlides ? `
@@ -1298,7 +1750,7 @@
         </div>
 
         <div class="dots" id="detailDots">
-          ${product.images.map((_, i) => `<span class="dot ${i === 0 ? "active" : ""}" data-dot="${i}"></span>`).join("")}
+          ${slides.map((_, i) => `<span class="dot ${i === 0 ? "active" : ""}" data-dot="${i}"></span>`).join("")}
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -1352,6 +1804,7 @@
             haptic("medium");
             cart = res.cart;
             renderCartBar();
+            updateHeaderBadges();
             showToast(`Добавлено: ${product.title} (${currentVar.size})`);
           }
         };
@@ -1363,6 +1816,7 @@
           haptic("medium");
           const res = subscribeToDrop(dropSubs, product);
           dropSubs = res.dropSubs;
+          updateHeaderBadges();
           renderCatalog();
           renderProductModal();
           showToast(
@@ -1457,6 +1911,7 @@
       const listEl = document.getElementById("cartItems");
       const { totalPrice } = getCartSummary(cart);
       document.getElementById("modalTotal").textContent = formatPrice(totalPrice);
+      applySavedProfileToCheckout();
       renderDeliverySelector();
 
       if (!cart.length) {
@@ -1467,7 +1922,9 @@
       listEl.innerHTML = cart.map((item) => `
         <div class="cart-item">
           <div style="display:flex; align-items:center; gap:10px;">
-            ${item.image ? `<img class="cart-thumb" src="${item.image}" alt="${item.title}" />` : ""}
+            ${item.image && !item.image.includes("...")
+              ? `<img class="cart-thumb" src="${item.image}" alt="${item.title}" />`
+              : `<div class="cart-thumb" style="display:flex;align-items:center;justify-content:center;font-size:9px;letter-spacing:0.08em;color:var(--hint);">FORMA</div>`}
             <div>
               <div style="font-weight:700; font-size:14px;">${item.title}</div>
               <div style="color:var(--hint); font-size:12px;">Размер: ${item.size} · ${formatPrice(item.price)}</div>
@@ -1486,6 +1943,7 @@
           haptic("light");
           cart = updateCartItemQty(cart, btn.dataset.dec, -1);
           renderCartBar();
+          updateHeaderBadges();
           renderCartModal();
         };
       });
@@ -1501,12 +1959,50 @@
           }
           haptic("light");
           renderCartBar();
+          updateHeaderBadges();
           renderCartModal();
         };
       });
     }
 
+    function renderProfileModal() {
+      const displayName = tgUser
+        ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ")
+        : (profileData.fullName || "Покупатель FORMA");
+      const handleText = tgUser?.username ? `@${tgUser.username}` : "Участник комьюнити FORMA";
+      const avatarChar = (displayName || "F").trim().charAt(0).toUpperCase();
+
+      document.getElementById("profileAvatar").textContent = avatarChar;
+      document.getElementById("profileDisplayName").textContent = displayName;
+      document.getElementById("profileHandleText").textContent = handleText;
+
+      document.getElementById("statOrdersCount").textContent = String(orders.length);
+      document.getElementById("statFavCount").textContent = String(favorites.length);
+      document.getElementById("statDropsCount").textContent = String(dropSubs.length);
+
+      document.getElementById("profileNameInput").value = profileData.fullName || "";
+      document.getElementById("profilePhoneInput").value = profileData.phone || "";
+      document.getElementById("profileAddressInput").value = profileData.address || "";
+
+      const dropsEl = document.getElementById("profileDropsList");
+      if (!dropSubs.length) {
+        dropsEl.innerHTML = `<div style="color:var(--hint); font-size:12px;">Пока нет подписок на будущие дропы.</div>`;
+      } else {
+        dropsEl.innerHTML = dropSubs.map((pid) => {
+          const found = MOCK_CATALOG.find((p) => p.id === pid);
+          const title = found ? found.title : pid;
+          return `
+            <div class="sub-pill-item">
+              <span>${title}</span>
+              <span style="color:var(--hint); font-size:11px;">Ждём дроп</span>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
     function renderOrdersModal() {
+      document.getElementById("ordersModalTitle").textContent = "Мои заказы и трекинг";
       const listEl = document.getElementById("ordersList");
       if (!orders.length) {
         listEl.innerHTML = `<p style="color:var(--hint); font-size:13px;">У вас пока нет оформленных заказов. После покупки здесь появится статус и передвижение посылки.</p>`;
@@ -1574,22 +2070,65 @@
     };
 
     const cartModal = document.getElementById("cartModal");
-    document.getElementById("cartBar").onclick = () => {
+    function openCartModal() {
       haptic("light");
       renderCartModal();
       cartModal.classList.add("open");
       ensureMiniMap();
-    };
+    }
+    document.getElementById("cartBar").onclick = openCartModal;
+    document.getElementById("headerCartBtn").onclick = openCartModal;
     document.getElementById("closeCartBtn").onclick = () => cartModal.classList.remove("open");
     cartModal.onclick = (e) => {
       if (e.target === cartModal) cartModal.classList.remove("open");
     };
 
+    document.getElementById("headerFavBtn").onclick = () => {
+      haptic("light");
+      activeCategory = "Избранное";
+      renderFilters();
+      renderCatalog();
+      showToast("Показано избранное");
+    };
+
+    const profileModal = document.getElementById("profileModal");
+    document.getElementById("openProfileBtn").onclick = () => {
+      haptic("light");
+      renderProfileModal();
+      profileModal.classList.add("open");
+    };
+    document.getElementById("closeProfileBtn").onclick = () => profileModal.classList.remove("open");
+    profileModal.onclick = (e) => {
+      if (e.target === profileModal) profileModal.classList.remove("open");
+    };
+
+    document.getElementById("saveProfileBtn").onclick = () => {
+      haptic("medium");
+      profileData = {
+        fullName: document.getElementById("profileNameInput").value.trim(),
+        phone: document.getElementById("profilePhoneInput").value.trim(),
+        address: document.getElementById("profileAddressInput").value.trim()
+      };
+      saveProfileData(profileData);
+      applySavedProfileToCheckout();
+      showToast("Данные профиля сохранены");
+    };
+
     const ordersModal = document.getElementById("ordersModal");
-    document.getElementById("openOrdersBtn").onclick = () => {
+    function openOrdersModal() {
       haptic("light");
       renderOrdersModal();
       ordersModal.classList.add("open");
+    }
+    document.getElementById("profileOpenOrdersBtn").onclick = () => {
+      profileModal.classList.remove("open");
+      openOrdersModal();
+    };
+    document.getElementById("profileOpenFavBtn").onclick = () => {
+      profileModal.classList.remove("open");
+      activeCategory = "Избранное";
+      renderFilters();
+      renderCatalog();
     };
     document.getElementById("closeOrdersBtn").onclick = () => ordersModal.classList.remove("open");
     ordersModal.onclick = (e) => {
@@ -1618,7 +2157,7 @@
       document.getElementById("orderComment").value = "";
       cartModal.classList.remove("open");
       renderCartBar();
-      updateOrdersButton();
+      updateHeaderBadges();
       showToast(`Заказ ${res.order.id} оформлен`);
 
       renderOrdersModal();
@@ -1628,7 +2167,7 @@
     renderFilters();
     renderCatalog();
     renderCartBar();
-    updateOrdersButton();
+    updateHeaderBadges();
   </script>
 </body>
 </html>
